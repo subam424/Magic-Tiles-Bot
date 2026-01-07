@@ -4,16 +4,20 @@ import time
 import os
 from webbrowser import open_new_tab
 
-URL = "https://www.girlsgogames.com/game/magic-piano-tiles"
+# Edit these according to your device. Use coords.py
 Y_COORD = 550
 X_COORD = [390, 460, 540, 615]
 END_CHECK_COORD = 610
+PLAY_COORD = (507, 430)
+START_COORD = (507, 400)
+
+URL = "https://www.girlsgogames.com/game/magic-piano-tiles"
 BLACK = 50
 PLAY = "play.png"
 START = "second_start.png"
-# RED = (253, 18, 1)
 pg.PAUSE = 0
 pg.FAILSAFE = True
+pg.MINIMUM_DURATION = 0 
 
 def start_bot():
     open_new_tab(URL)
@@ -22,7 +26,7 @@ def start_bot():
             play = pg.locateOnScreen(PLAY, confidence=0.8)
             if play:
                 print("First button found. Clicking...")
-                pg.click(507, 430)
+                pg.click(PLAY_COORD)
                 time.sleep(0.5) 
                 break 
         except pg.ImageNotFoundException:
@@ -34,13 +38,12 @@ def start_bot():
             second_play = pg.locateOnScreen(START, confidence=0.8)
             if second_play:
                 print("Second button found. Game starting!")
-                pg.click(507, 400)
+                pg.click(START_COORD)
                 return 
         except pg.ImageNotFoundException:
             pass
         time.sleep(0.5)
 
-    
 def main():
     left = min(X_COORD)
     right = max(X_COORD)
@@ -52,31 +55,31 @@ def main():
         "width" : (right - left) + 10,
         "height" : capture_height
     }
+
+    local_x_list = [x - left for x in X_COORD]
+    lane_info = list(zip(X_COORD, local_x_list))
+    mid = (right - left) // 2
     
-    if not (os.path.exists(PLAY) or os.path.exists(START)):
+    if not (os.path.exists(PLAY) and os.path.exists(START)):
+        print("Missing image files!")
         return
 
     start_bot()
+    
     with mss.mss() as ss:
         while True:
-
             image = ss.grab(area)
+
+            # Red check bgra[2] = red
+            if image.pixel(mid, capture_height - 1)[2] > 240:
+                print("Game Over detected at bottom check-line!")
+                os._exit(1)
             
-            for x in X_COORD:
-                new_x = x - left
-
-                pixel_top = image.pixel(new_x, 0)
-                if pixel_top[0] < BLACK:
-                    pg.click(x, Y_COORD)
+            for screen_x, local_x in lane_info:
+            #bgra[0] = blue and black in game is very deep blue
+                if image.pixel(local_x, 0)[0] < BLACK:
+                    pg.click(screen_x, Y_COORD)
                     time.sleep(0.005)
-
-                pixel_bottom = image.pixel(new_x, capture_height - 1)
-                # the pixel color is returned as bgra
-                r = pixel_bottom[2]
-                
-                if r > 240:
-                    print("Game Over detected at bottom check-line!")
-                    os._exit(1)
 
 if __name__ == "__main__":
     try:
