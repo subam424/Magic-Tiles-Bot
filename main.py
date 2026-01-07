@@ -11,7 +11,7 @@ END_CHECK_COORD = 610
 BLACK = 50
 PLAY = "play.png"
 START = "second_start.png"
-RED = (253, 18, 1)
+# RED = (253, 18, 1)
 pg.PAUSE = 0
 pg.FAILSAFE = True
 
@@ -42,8 +42,6 @@ def start_bot():
 
     
 def main():
-    max_time = 300
-
     left = min(X_COORD)
     right = max(X_COORD)
     capture_height = (END_CHECK_COORD - Y_COORD) + 1
@@ -59,13 +57,8 @@ def main():
         return
 
     start_bot()
-    start = time.time()
-    last_check_time = time.time()
     with mss.mss() as ss:
         while True:
-            if (time.time() - start) >= max_time:
-                print("Failsafe activated!!")
-                return
 
             image = ss.grab(area)
             
@@ -75,11 +68,13 @@ def main():
                 pixel_top = image.pixel(new_x, 0)
                 if pixel_top[0] < BLACK:
                     pg.click(x, Y_COORD)
+                    time.sleep(0.005)
 
                 pixel_bottom = image.pixel(new_x, capture_height - 1)
-                r, g, b = pixel_bottom[2], pixel_bottom[1], pixel_bottom[0]
+                # the pixel color is returned as bgra
+                r = pixel_bottom[2]
                 
-                if r > 240 and g < 50 and b < 50:
+                if r > 240:
                     print("Game Over detected at bottom check-line!")
                     os._exit(1)
 
