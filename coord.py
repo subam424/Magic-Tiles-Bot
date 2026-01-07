@@ -13,3 +13,7 @@ print(f"Current Mouse Position: {pyautogui.position()}")
 # 655,524
 
 # start 507 401
+
+
+# (x=381, y=182)
+# (x=622, y=182)

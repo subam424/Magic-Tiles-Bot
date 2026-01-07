@@ -5,6 +5,7 @@ import time
 URL = "https://www.girlsgogames.com/game/magic-piano-tiles"
 Y_COORD = 524
 X_COORD = [390, 460, 540, 615]
+END_CHECK_COORD = 600
 COLOR = 50
 pg.PAUSE = 0
 pg.FAILSAFE = True
@@ -15,14 +16,14 @@ def main():
 
     left = min(X_COORD)
     right = max(X_COORD)
+    capture_height = (END_CHECK_COORD - Y_COORD) + 1
 
     area = {
         "top" : Y_COORD,
         "left" : left,
         "width" : (right - left) + 10,
-        "height" : 2
+        "height" : capture_height
     }
-
 
     print("Starting......")
     print("Switch to game window")
@@ -39,6 +40,7 @@ def main():
                 break
 
             image = ss.grab(area)
+            
             for x in X_COORD:
                 new_x = x - left
 
@@ -50,4 +52,4 @@ if __name__ == "__main__":
     try:
         main()
     except pg.FailSafeException:
-        int("\nFailsafe triggered by mouse movement. Bot stopped.")
+        print("\nFailsafe triggered by mouse movement. Bot stopped.")
